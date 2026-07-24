@@ -21,19 +21,27 @@ In essence, this package offers tools for:
 
 ## Installation
 
-The package can be download using pip:
+The package can be downloaded using pip:
 
 ```Bash
 pip install pysensmcda
 ```
 
-## Testing
+## Development
 
-The modules performance can be verified with `pytest` library
+This project uses [`uv`](https://docs.astral.sh/uv/) for dependency and environment management.
 
 ```Bash
-pip install pytest
-pytest tests
+# install uv: https://docs.astral.sh/uv/getting-started/installation/
+uv sync
+```
+
+## Testing
+
+The modules performance can be verified with `pytest`
+
+```Bash
+uv run pytest tests
 ```
 
 <!--
