@@ -1,14 +1,20 @@
 # Copyright (C) 2024 Jakub Więckowski
 
-import numpy as np
 from itertools import product
-from ..validator import Validator
+
+import numpy as np
+
 from ..utils import memory_guard
+from ..validator import Validator
+
 
 @memory_guard
-def discrete_modification(matrix: np.ndarray, discrete_values: np.ndarray, indexes: None | np.ndarray = None) -> list[tuple[int, int | tuple, tuple, np.ndarray]]:
+def discrete_modification(
+    matrix: np.ndarray, discrete_values: np.ndarray, indexes: np.ndarray | None = None
+) -> list[tuple[int, int | tuple[int], tuple[float], np.ndarray]]:
     """
-    Modify a decision matrix based on specified discrete values and indexes combinations representing the columns modified at the time.
+    Modify a decision matrix based on specified discrete values and indexes combinations representing the columns
+    modified at once.
 
     Parameters:
     -------------
@@ -18,15 +24,16 @@ def discrete_modification(matrix: np.ndarray, discrete_values: np.ndarray, index
     discrete_values : ndarray
         Discrete values for each value in the decision matrix specifying the allowed changes.
         If 2D array, each element represents the discrete values that will be put in each column in the matrix.
-        If 3D array, each element represents the discrete values that will be put for each value in the decision matrix separately.
+        If 3D array, each element represents the discrete values that will be put for each value in the decision matrix
+        separately.
 
-    indexes : None | ndarray, optional, default=None
+    indexes : ndarray | None, optional, default=None
         Indexes of the columns from matrix to be modified. If None, all columns are considered subsequently.
         If ndarray, it specifies the indexes or combinations of indexes for the columns to be modified.
 
     Returns:
     ----------
-    List[Tuple[int, int | tuple, tuple, ndarray]]
+    List[Tuple[int, int | tuple[int], tuple[float], ndarray]]
         A list of tuples containing information about the modified alternative index, criteria index, discrete change,
         and the resulting decision matrix.
 
@@ -98,27 +105,35 @@ def discrete_modification(matrix: np.ndarray, discrete_values: np.ndarray, index
 
         return new_matrix
 
-    Validator.is_type_valid(matrix, np.ndarray, 'matrix')
-    Validator.is_dimension_valid(matrix, 2, 'matrix')
-    Validator.is_type_valid(discrete_values, np.ndarray, 'discrete_values')
+    Validator.is_type_valid(matrix, np.ndarray, "matrix")
+    Validator.is_dimension_valid(matrix, 2, "matrix")
+    Validator.is_type_valid(discrete_values, np.ndarray, "discrete_values")
 
     dv_dim = 0
     # check if matrix and discrete values have the same length
-    if discrete_values.dtype == 'object':
-        _, dv_dim = Validator.is_array_2D_3D(discrete_values, matrix, 'discrete_values', 'matrix')
+    if discrete_values.dtype == "object":
+        _, dv_dim = Validator.is_array_2D_3D(discrete_values, matrix, "discrete_values", "matrix")
     else:
         if discrete_values.ndim == 2:
-            Validator.is_shape_equal(matrix.shape[1], discrete_values.shape[0], custom_message="Number of columns in 'matrix' and length of 'discrete_values' are different")
+            Validator.is_shape_equal(
+                matrix.shape[1],
+                discrete_values.shape[0],
+                custom_message="Number of columns in 'matrix' and length of 'discrete_values' are different",
+            )
         elif discrete_values.ndim == 3:
-            Validator.is_shape_equal(matrix.shape, discrete_values.shape, custom_message="Shapes of 'matrix' and 'discrete_values' are different")
+            Validator.is_shape_equal(
+                matrix.shape,
+                discrete_values.shape,
+                custom_message="Shapes of 'matrix' and 'discrete_values' are different",
+            )
         dv_dim = discrete_values.ndim
 
     if indexes is not None:
-        Validator.is_type_valid(indexes, np.ndarray, 'indexes')
+        Validator.is_type_valid(indexes, np.ndarray, "indexes")
         Validator.are_indexes_valid(indexes, matrix.shape[1])
 
     results = []
-    
+
     # criteria indexes to modify matrix values
     indexes_values = None
     if indexes is None:
@@ -130,7 +145,7 @@ def discrete_modification(matrix: np.ndarray, discrete_values: np.ndarray, index
 
     for alt_idx in alt_indexes:
         for crit_idx in indexes_values:
-            
+
             if dv_dim == 2:
                 if isinstance(crit_idx, (int, np.integer)):
                     changes = discrete_values[crit_idx]
@@ -143,7 +158,11 @@ def discrete_modification(matrix: np.ndarray, discrete_values: np.ndarray, index
                     changes = list(product(*discrete_values[alt_idx][crit_idx]))
 
             for change in changes:
-                change_val = np.round(change, 6) if isinstance(change, (int, np.integer, float, np.floating)) else tuple(np.round(change, 6).tolist())
+                change_val = (
+                    np.round(change, 6)
+                    if isinstance(change, (int, np.integer, float, np.floating))
+                    else tuple(np.round(change, 6).tolist())
+                )
 
                 new_matrix = modify_matrix(matrix, alt_idx, crit_idx, change)
 
@@ -151,4 +170,3 @@ def discrete_modification(matrix: np.ndarray, discrete_values: np.ndarray, index
                 results.append((alt_idx, criteria_idx, change_val, new_matrix))
 
     return results
-

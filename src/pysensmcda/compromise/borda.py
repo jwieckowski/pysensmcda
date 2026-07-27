@@ -2,8 +2,10 @@
 
 import numpy as np
 from scipy.stats import rankdata
-from ..validator import Validator
+
 from ..utils import memory_guard
+from ..validator import Validator
+
 
 @memory_guard
 def borda(rankings: np.ndarray) -> np.ndarray:
@@ -19,7 +21,7 @@ def borda(rankings: np.ndarray) -> np.ndarray:
     ----------
         ndarray
             Numpy array containing compromised ranking.
-    
+
     Example:
     ------------
         >>> rankings = np.array([[3, 2, 3],
@@ -30,7 +32,7 @@ def borda(rankings: np.ndarray) -> np.ndarray:
 
     """
 
-    Validator.is_type_valid(rankings, np.ndarray, 'rankings')
+    Validator.is_type_valid(rankings, np.ndarray, "rankings")
 
     alt_num = rankings.shape[0]
     count = np.sum((alt_num + 1) - rankings, axis=1)

@@ -11,7 +11,7 @@ Modules
    pysensmcda.probabilistic
    pysensmcda.ranking
 
-Results sensitivity assessment 
+Results sensitivity assessment
 ---------------------------------------
 
 .. automodule:: pysensmcda.calculate_preference

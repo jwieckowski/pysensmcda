@@ -2,7 +2,7 @@ Graphs
 =======
 
 
-Heatmap 
+Heatmap
 --------------------------------
 
 .. automodule:: pysensmcda.graphs.heatmap

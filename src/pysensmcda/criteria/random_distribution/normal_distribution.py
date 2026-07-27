@@ -1,8 +1,10 @@
 # Copyright (C) 2024 Jakub Więckowski
 
 import numpy as np
-from ...validator import Validator
+
 from ...utils import memory_guard
+from ...validator import Validator
+
 
 @memory_guard
 def normal_distribution(size: int, loc: float = 0.0, scale: float = 1.0) -> np.ndarray:
@@ -28,22 +30,22 @@ def normal_distribution(size: int, loc: float = 0.0, scale: float = 1.0) -> np.n
     Examples:
     ----------
     Example 1: Generate normalized weights from a normal distribution with default parameters
-    
+
     >>> weights = normal_distribution(3)
     >>> print(weights)
 
     Example 2: Generate normalized weights from a normal distribution with explicit parameters
-    
+
     >>> weights = normal_distribution(3, 5, 2)
     >>> print(weights)
     """
 
-    Validator.is_type_valid(size, (int, np.integer), 'size')
-    Validator.is_positive_value(size, var_name='size')
-    Validator.is_type_valid(loc, (int, np.integer, float, np.floating), 'loc')
-    Validator.is_type_valid(scale, (int, np.integer, float, np.floating), 'scale')
-    Validator.is_positive_value(scale, var_name='scale')
+    Validator.is_type_valid(size, (int, np.integer), "size")
+    Validator.is_positive_value(size, var_name="size")
+    Validator.is_type_valid(loc, (int, np.integer, float, np.floating), "loc")
+    Validator.is_type_valid(scale, (int, np.integer, float, np.floating), "scale")
+    Validator.is_positive_value(scale, var_name="scale")
+    rng = np.random.default_rng()
 
-    weights = np.abs(np.random.normal(loc, scale, size=size))
+    weights = np.abs(rng.normal(loc, scale, size=size))
     return np.array(weights) / np.sum(weights)
-

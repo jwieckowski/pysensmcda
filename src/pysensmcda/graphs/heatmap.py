@@ -1,25 +1,29 @@
 # Copyright (C) 2024 Jakub Więckowski
 
+import matplotlib.pyplot as plt
 import numpy as np
 import seaborn as sns
-import matplotlib.pyplot as plt
+
 from ..validator import Validator
 
-def heatmap(matrix: np.ndarray, 
-                title: str = "Fuzzy Ranking Matrix",
-                xlabel: str = "Alternatives",
-                ylabel: str = "Positions",
-                cmap: str | list = "Blues",
-                annotate: bool = True,
-                fmt: str = ".2f",
-                linewidths: float = .5,
-                cbar_kwargs: dict = {'label': 'Membership Degree'},
-                figsize: tuple = (8, 6),
-                label_fontsize: int = 10,
-                title_fontsize: int = 12,
-                cbar_title_fontsize: int = 10,
-                ticks_labels_fontsize: int = 8,
-                ax: plt.Axes = None) -> plt.Axes:
+
+def heatmap(
+    matrix: np.ndarray,
+    title: str = "Fuzzy Ranking Matrix",
+    xlabel: str = "Alternatives",
+    ylabel: str = "Positions",
+    cmap: str | list[str] = "Blues",
+    annotate: bool = True,
+    fmt: str = ".2f",
+    linewidths: float = 0.5,
+    cbar_kwargs: dict | None = None,
+    figsize: tuple[int, int] = (8, 6),
+    label_fontsize: int = 10,
+    title_fontsize: int = 12,
+    cbar_title_fontsize: int = 10,
+    ticks_labels_fontsize: int = 8,
+    ax: plt.Axes | None = None,
+) -> plt.Axes:
     """
     Visualize the fuzzy ranking matrix using a heatmap.
 
@@ -63,7 +67,7 @@ def heatmap(matrix: np.ndarray,
 
     cbar_title_fontsize : int, optional
         Font size for the colorbar title.
-    
+
     ticks_labels_fontsize : int, optional
         Font size for the xticks and yticks labels.
 
@@ -86,24 +90,27 @@ def heatmap(matrix: np.ndarray,
     >>> heatmap(fuzzy_rank, title="Fuzzy Ranking Matrix", figsize=(10, 8))
 
     """
-    
-    Validator.is_type_valid(matrix, np.ndarray, 'matrix')
-    Validator.is_type_valid(title, str, 'title')
-    Validator.is_type_valid(xlabel, str, 'xlabel')
-    Validator.is_type_valid(ylabel, str, 'ylabel')
-    Validator.is_type_valid(cmap, str, 'cmap')
-    Validator.is_type_valid(annotate, bool, 'annotate')
-    Validator.is_type_valid(fmt, str, 'fmt')
-    Validator.is_type_valid(linewidths, (float, np.floating), 'linewidths')
-    Validator.is_type_valid(cbar_kwargs, dict, 'cbar_kwargs')
-    Validator.is_type_valid(figsize, tuple, 'figsize')
-    Validator.is_type_valid(label_fontsize, (int, np.integer), 'label_fontsize')
-    Validator.is_type_valid(title_fontsize, (int, np.integer), 'title_fontsize')
-    Validator.is_type_valid(cbar_title_fontsize, (int, np.integer), 'cbar_title_fontsize')
-    Validator.is_type_valid(ticks_labels_fontsize, (int, np.integer), 'ticks_labels_fontsize')
+
+    if cbar_kwargs is None:
+        cbar_kwargs = {"label": "Membership Degree"}
+
+    Validator.is_type_valid(matrix, np.ndarray, "matrix")
+    Validator.is_type_valid(title, str, "title")
+    Validator.is_type_valid(xlabel, str, "xlabel")
+    Validator.is_type_valid(ylabel, str, "ylabel")
+    Validator.is_type_valid(cmap, str, "cmap")
+    Validator.is_type_valid(annotate, bool, "annotate")
+    Validator.is_type_valid(fmt, str, "fmt")
+    Validator.is_type_valid(linewidths, (float, np.floating), "linewidths")
+    Validator.is_type_valid(cbar_kwargs, dict, "cbar_kwargs")
+    Validator.is_type_valid(figsize, tuple, "figsize")
+    Validator.is_type_valid(label_fontsize, (int, np.integer), "label_fontsize")
+    Validator.is_type_valid(title_fontsize, (int, np.integer), "title_fontsize")
+    Validator.is_type_valid(cbar_title_fontsize, (int, np.integer), "cbar_title_fontsize")
+    Validator.is_type_valid(ticks_labels_fontsize, (int, np.integer), "ticks_labels_fontsize")
 
     if ax is not None:
-        Validator.is_type_valid(ax, plt.Axes, 'ax')
+        Validator.is_type_valid(ax, plt.Axes, "ax")
 
     if ax is None:
         plt.figure(figsize=figsize)
@@ -115,8 +122,8 @@ def heatmap(matrix: np.ndarray,
     ax.figure.axes[-1].yaxis.label.set_size(cbar_title_fontsize)
     ax.set_title(title, fontsize=title_fontsize)
     x = np.arange(0, matrix.shape[0])
-    ax.set_xticks(x+0.5, [f'$A_{{{i+1}}}$' for i in range(len(x))], fontsize=ticks_labels_fontsize)
-    ax.set_yticks(x+0.5, [f'${i+1}$' for i in range(len(x))], fontsize=ticks_labels_fontsize)
+    ax.set_xticks(x + 0.5, [f"$A_{{{i+1}}}$" for i in range(len(x))], fontsize=ticks_labels_fontsize)
+    ax.set_yticks(x + 0.5, [f"${i+1}$" for i in range(len(x))], fontsize=ticks_labels_fontsize)
     ax.set_xlabel(xlabel, fontsize=label_fontsize)
     ax.set_ylabel(ylabel, fontsize=label_fontsize)
 

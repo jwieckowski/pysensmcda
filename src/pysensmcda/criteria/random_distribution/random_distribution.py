@@ -1,8 +1,10 @@
 # Copyright (C) 2024 Jakub Więckowski
 
 import numpy as np
-from ...validator import Validator
+
 from ...utils import memory_guard
+from ...validator import Validator
+
 
 @memory_guard
 def random_distribution(size: int) -> np.ndarray:
@@ -25,8 +27,9 @@ def random_distribution(size: int) -> np.ndarray:
     >>> print(weights)
     """
 
-    Validator.is_type_valid(size, (int, np.integer), 'size')
-    Validator.is_positive_value(size, var_name='size')
+    Validator.is_type_valid(size, (int, np.integer), "size")
+    Validator.is_positive_value(size, var_name="size")
+    rng = np.random.default_rng()
 
-    weights = np.abs(np.random.random(size=size))
+    weights = np.abs(rng.random(size=size, dtype=np.float64))
     return np.array(weights) / np.sum(weights)

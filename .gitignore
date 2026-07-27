@@ -104,8 +104,10 @@ celerybeat.pid
 # Environments
 .env
 .venv
+.venv-docs
 env/
 venv/
+venv-docs/
 ENV/
 
 # uv

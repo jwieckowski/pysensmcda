@@ -1,26 +1,32 @@
 # Copyright (C) 2024 Jakub Więckowski
 
+from collections.abc import Generator
+
 import numpy as np
 import pymcdm
-from collections.abc import Generator
-from ..validator import Validator
+
 from ..utils import memory_guard
+from ..validator import Validator
+
 
 @memory_guard
-def ranking_promotion(matrix: np.ndarray, 
-                        initial_ranking: np.ndarray, 
-                        method: callable, 
-                        call_kwargs: dict, 
-                        ranking_descending: bool, 
-                        direction: np.ndarray, 
-                        step: int | float, 
-                        bounds: None | np.ndarray = None, 
-                        positions: None | np.ndarray = None, 
-                        return_zeros: bool = True, 
-                        max_modification: None | int = None) -> list[tuple[int, int, float, int]]:
+def ranking_promotion(
+    matrix: np.ndarray,
+    initial_ranking: np.ndarray,
+    method: callable,
+    call_kwargs: dict,
+    ranking_descending: bool,
+    direction: np.ndarray,
+    step: int | float,
+    bounds: np.ndarray | None = None,
+    positions: np.ndarray | None = None,
+    return_zeros: bool = True,
+    max_modification: int | None = None,
+) -> list[tuple[int, int, float, int]]:
     """
-    Promote alternatives in a decision matrix by adjusting specific criteria values, considering constraints on rankings. 
-    With only required parameters given, the analysis is looking for changes that cause promotion for 1st position in ranking.
+    Promote alternatives in a decision matrix by adjusting specific criteria values, considering
+    constraints on rankings. With only required parameters given, the analysis is looking for changes
+    that cause promotion for the 1st position in the ranking.
 
     Parameters:
     ------------
@@ -43,16 +49,19 @@ def ranking_promotion(matrix: np.ndarray,
         By setting the flag to True, greater values will have better positions in ranking.
 
     direction : ndarray
-        1D vector specifying the direction of the modification for each column in decision matrix (1 for increase, -1 for decrease).
+        1D vector specifying the direction of the modification for each column in decision
+        matrix (1 for increase, -1 for decrease).
 
     step : int | float
         Step size for the modification.
 
     bounds : None | ndarray, optional, default=None
-        Bounds representing the size of the modifications for columns in decision matrix. If None, then modifications are introduced in decision matrix until the 1st position in the ranking is achieved for a given alternative.
+        Bounds representing the size of the modifications for columns in decision matrix.
+        If None, then modifications are introduced in decision matrix until the 1st position
+        in the ranking is achieved for a given alternative.
 
     positions : None | ndarray, optional, default=None
-        Target positions for the alternatives in the ranking after modification. 
+        Target positions for the alternatives in the ranking after modification.
         If None, the positions are not constrained and the 1st position is targeted.
 
     return_zeros : bool, optional, default=True
@@ -71,7 +80,7 @@ def ranking_promotion(matrix: np.ndarray,
     Examples:
     ----------
     Example 1: Promotion analysis based on the COPRAS method with only required parameters
-    
+
     >>> matrix = np.array([
     ...     [4, 2, 6],
     ...     [7, 3, 2],
@@ -91,12 +100,13 @@ def ranking_promotion(matrix: np.ndarray,
     >>> direction = np.array([-1, 1, -1])
     >>> step = 0.5
     >>> max_modification = 1000
-    >>> results = ranking_promotion(matrix, initial_ranking, copras, call_kwargs, ranking_descending, direction, step, max_modification=max_modification)
+    >>> results = ranking_promotion(matrix, initial_ranking, copras, call_kwargs,
+    ...                             ranking_descending, direction, step, max_modification=max_modification)
     >>> for r in results:
     ...     print(r)
 
     Example 2: Promotion analysis based on the COPRAS method with explicitly defined modification bounds
-    
+
     >>> matrix = np.array([
     ...     [4, 2, 6],
     ...     [7, 3, 2],
@@ -115,12 +125,14 @@ def ranking_promotion(matrix: np.ndarray,
     >>> direction = np.array([-1, 1, -1])
     >>> step = 0.5
     >>> bounds = np.array([1, 15, 0])
-    >>> results = ranking_promotion(matrix, initial_ranking, copras, call_kwargs, ranking_descending, direction, step, bounds)
+    >>> results = ranking_promotion(matrix, initial_ranking, copras, call_kwargs,
+    ...                             ranking_descending, direction, step, bounds)
     >>> for r in results:
     ...     print(r)
 
-    Example 3: Promotion analysis based on the COPRAS method with explicitly defined modification bounds and targeted positions
-    
+    Example 3: Promotion analysis based on the COPRAS method with explicitly
+    defined modification bounds and targeted positions
+
     >>> matrix = np.array([
     ...     [4, 2, 6],
     ...     [7, 3, 2],
@@ -140,12 +152,13 @@ def ranking_promotion(matrix: np.ndarray,
     >>> step = 0.5
     >>> bounds = np.array([1, 15, 0])
     >>> positions = np.array([1, 2, 1])
-    >>> results = ranking_promotion(matrix, initial_ranking, copras, call_kwargs, ranking_descending, direction, step, bounds, positions)
+    >>> results = ranking_promotion(matrix, initial_ranking, copras, call_kwargs,
+    ...                             ranking_descending, direction, step, bounds, positions)
     >>> for r in results:
     ...     print(r)
 
     Example 4: Promotion analysis based on the COPRAS method with not returned values without noticed promotion
-    
+
     >>> matrix = np.array([
     ...     [4, 2, 6],
     ...     [7, 3, 2],
@@ -165,18 +178,22 @@ def ranking_promotion(matrix: np.ndarray,
     >>> step = 0.5
     >>> max_modification = 50
     >>> return_zeros = False
-    >>> results = ranking_promotion(matrix, initial_ranking, copras, call_kwargs, ranking_descending, direction, step, max_modification=max_modification, return_zeros=return_zeros)
+    >>> results = ranking_promotion(matrix, initial_ranking, copras, call_kwargs,
+    ...                             ranking_descending, direction, step, max_modification=max_modification,
+    ...                             return_zeros=return_zeros)
     >>> for r in results:
     ...     print(r)
     """
-    
-    def generate_crit_changes(matrix: np.ndarray, 
-                                alt_idx: int, 
-                                crit_idx: int, 
-                                direction: int, 
-                                step: float, 
-                                bounds: np.ndarray, 
-                                max_modification: float) -> Generator[float]:
+
+    def generate_crit_changes(
+        matrix: np.ndarray,
+        alt_idx: int,
+        crit_idx: int,
+        direction: int,
+        step: float,
+        bounds: np.ndarray,
+        max_modification: float,
+    ) -> Generator[float]:
         # set modification bounds
         if bounds is None:
             limit = matrix[alt_idx, crit_idx] * max_modification * direction[crit_idx]
@@ -184,31 +201,42 @@ def ranking_promotion(matrix: np.ndarray,
         else:
             crit_values = np.arange(matrix[alt_idx, crit_idx], bounds[crit_idx], step * direction[crit_idx])
 
-        for change in crit_values:
-            yield change
+        yield from crit_values
 
-    Validator.is_callable(method, 'method')
-    Validator.is_type_valid(matrix, np.ndarray, 'matrix')
-    Validator.is_dimension_valid(matrix, 2, 'matrix')
-    Validator.is_type_valid(initial_ranking, np.ndarray, 'initial_ranking')
-    Validator.is_type_valid(direction, np.ndarray, 'direction')
-    Validator.is_in_list(direction, [-1, 1], 'direction')
-    Validator.is_shape_equal(matrix.shape[0], initial_ranking.shape[0], custom_message="Number of rows in 'matrix' and length of 'initial_ranking' are different")
-    Validator.is_shape_equal(matrix.shape[1], direction.shape[0], custom_message="Number of rows in 'matrix' and length of 'direction' are different")
+    Validator.is_callable(method, "method")
+    Validator.is_type_valid(matrix, np.ndarray, "matrix")
+    Validator.is_dimension_valid(matrix, 2, "matrix")
+    Validator.is_type_valid(initial_ranking, np.ndarray, "initial_ranking")
+    Validator.is_type_valid(direction, np.ndarray, "direction")
+    Validator.is_in_list(direction, [-1, 1], "direction")
+    Validator.is_shape_equal(
+        matrix.shape[0],
+        initial_ranking.shape[0],
+        custom_message="Number of rows in 'matrix' and length of 'initial_ranking' are different",
+    )
+    Validator.is_shape_equal(
+        matrix.shape[1],
+        direction.shape[0],
+        custom_message="Number of rows in 'matrix' and length of 'direction' are different",
+    )
     if bounds is not None:
-        Validator.is_type_valid(bounds, np.ndarray, 'bounds')
+        Validator.is_type_valid(bounds, np.ndarray, "bounds")
     if max_modification is not None:
-        Validator.is_type_valid(max_modification, (int, np.integer), 'max_modification')
+        Validator.is_type_valid(max_modification, (int, np.integer), "max_modification")
     if bounds is None and max_modification is None:
         raise TypeError("'max_modification' parameter must be given when 'bounds' is None")
 
     if positions is not None:
-        Validator.is_type_valid(positions, np.ndarray, 'positions')
-        Validator.is_shape_equal(matrix.shape[0], positions.shape[0], custom_message="Number of rows in 'matrix' and length of 'positions' are different")
-        Validator.is_in_range(positions, 1, positions.shape[0], 'positions')
-    Validator.is_type_valid(call_kwargs, dict, 'call_kwargs')
-    Validator.is_key_in_dict(['matrix'], call_kwargs, 'call_kwargs')
-    
+        Validator.is_type_valid(positions, np.ndarray, "positions")
+        Validator.is_shape_equal(
+            matrix.shape[0],
+            positions.shape[0],
+            custom_message="Number of rows in 'matrix' and length of 'positions' are different",
+        )
+        Validator.is_in_range(positions, 1, positions.shape[0], "positions")
+    Validator.is_type_valid(call_kwargs, dict, "call_kwargs")
+    Validator.is_key_in_dict(["matrix"], call_kwargs, "call_kwargs")
+
     # store promoted positions and changes that caused the promotions
     new_positions = np.full((matrix.shape), 0, dtype=int)
     changes = np.full((matrix.shape), 0, dtype=float)
@@ -225,17 +253,17 @@ def ranking_promotion(matrix: np.ndarray,
 
             # put new changed value in decision matrix and assess alternatives
             for change in generate_crit_changes(matrix, alt_idx, crit_idx, direction, step, bounds, max_modification):
-                
+
                 new_matrix = matrix.copy()
                 new_matrix[alt_idx, crit_idx] = change
 
                 # swap matrix with new changed matrix
-                call_kwargs['matrix'] = new_matrix
+                call_kwargs["matrix"] = new_matrix
                 try:
                     new_preferences = method(**call_kwargs)
                     new_ranking = pymcdm.helpers.rankdata(new_preferences, ranking_descending)
                 except Exception as err:
-                    raise ValueError(err)
+                    raise ValueError(err) from err
 
                 # check if position changed and adjust values which cause promotion
                 if new_ranking[alt_idx] < new_positions[alt_idx, crit_idx]:
@@ -258,7 +286,7 @@ def ranking_promotion(matrix: np.ndarray,
             if return_zeros:
                 results.append([alt_idx, crit_idx, changes[alt_idx, crit_idx], new_positions[alt_idx, crit_idx]])
             else:
-                if new_positions[alt_idx, crit_idx] != initial_ranking[alt_idx]:        
+                if new_positions[alt_idx, crit_idx] != initial_ranking[alt_idx]:
                     results.append([alt_idx, crit_idx, changes[alt_idx, crit_idx], new_positions[alt_idx, crit_idx]])
-            
+
     return results

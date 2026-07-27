@@ -1,8 +1,10 @@
 # Copyright (C) 2024 Jakub Więckowski
 
 import numpy as np
-from ...validator import Validator
+
 from ...utils import memory_guard
+from ...validator import Validator
+
 
 @memory_guard
 def chisquare_distribution(size: int, df: float = 1.0) -> np.ndarray:
@@ -25,20 +27,21 @@ def chisquare_distribution(size: int, df: float = 1.0) -> np.ndarray:
     Examples:
     ----------
     Example 1: Generate normalized weights from a chi-square distribution with default parameters
-    
+
     >>> weights = chisquare_distribution(3)
     >>> print(weights)
 
     Example 2: Generate normalized weights from a chi-square distribution with explicit parameters
-    
+
     >>> weights = chisquare_distribution(3, 5)
     >>> print(weights)
     """
 
-    Validator.is_type_valid(size, (int, np.integer), 'size')
-    Validator.is_positive_value(size, var_name='size')
-    Validator.is_type_valid(df, (int, np.integer, float, np.floating), 'df')
-    Validator.is_positive_value(df, var_name='df')
+    Validator.is_type_valid(size, (int, np.integer), "size")
+    Validator.is_positive_value(size, var_name="size")
+    Validator.is_type_valid(df, (int, np.integer, float, np.floating), "df")
+    Validator.is_positive_value(df, var_name="df")
+    rng = np.random.default_rng()
 
-    weights = np.abs(np.random.chisquare(df, size=size))
+    weights = np.abs(rng.chisquare(df, size=size))
     return np.array(weights) / np.sum(weights)

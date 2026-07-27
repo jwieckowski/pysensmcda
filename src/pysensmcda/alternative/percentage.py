@@ -1,14 +1,24 @@
 # Copyright (C) 2023 - 2024  Jakub Więckowski
 
-import numpy as np
 from itertools import product
-from ..validator import Validator
+
+import numpy as np
+
 from ..utils import memory_guard
+from ..validator import Validator
+
 
 @memory_guard
-def percentage_modification(matrix: np.ndarray, percentages: int | np.ndarray, direction: None | np.ndarray = None, indexes: None | np.ndarray = None, step: int | np.ndarray = 1) -> list[tuple[int, int | tuple, tuple, np.ndarray]]:
+def percentage_modification(
+    matrix: np.ndarray,
+    percentages: int | np.ndarray,
+    direction: np.ndarray | None = None,
+    indexes: np.ndarray | None = None,
+    step: int | np.ndarray = 1,
+) -> list[tuple[int, int | tuple, tuple, np.ndarray]]:
     """
-    Modify a decision matrix based on specified percentage changes, directions, indexes, and steps of percentage modifications.
+    Modify a decision matrix based on specified percentage changes, directions, indexes, and steps of percentage
+    modifications.
 
     Parameters:
     -------------
@@ -16,12 +26,13 @@ def percentage_modification(matrix: np.ndarray, percentages: int | np.ndarray, d
         2D array representing the initial decision matrix.
 
     percentages : int | ndarray
-        Percentage changes to be applied to the values in decision matrix. 
+        Percentage changes to be applied to the values in decision matrix.
         If int, the same percentage change is applied to all values.
         If ndarray, it specifies the percentage change for each column from matrix individually.
 
     direction : None | ndarray, optional, default=None
-        Direction of the modification for each column in the matrix. If None, both increase and decrease directions are considered.
+        Direction of the modification for each column in the matrix. If None, both increase and decrease directions are
+        considered.
         If ndarray, it specifies the direction (1 for increase, -1 for decrease) for each criterion individually.
 
     indexes : None | ndarray, optional, default=None
@@ -91,7 +102,7 @@ def percentage_modification(matrix: np.ndarray, percentages: int | np.ndarray, d
     ...     print(r)
 
     Example 5: Modify matrix with percentages list, and specific modification step
-    
+
     >>> matrix = np.array([
     ... [4, 1, 6],
     ... [2, 6, 3],
@@ -111,28 +122,40 @@ def percentage_modification(matrix: np.ndarray, percentages: int | np.ndarray, d
 
         return new_matrix
 
-    Validator.is_type_valid(matrix, np.ndarray, 'matrix')
-    Validator.is_dimension_valid(matrix, 2, 'matrix')
+    Validator.is_type_valid(matrix, np.ndarray, "matrix")
+    Validator.is_dimension_valid(matrix, 2, "matrix")
 
-    Validator.is_type_valid(percentages, (int, np.integer, np.ndarray), 'percentages')
+    Validator.is_type_valid(percentages, (int, np.integer, np.ndarray), "percentages")
     if isinstance(percentages, np.ndarray):
         # check if matrix and percentages have the same length
-        Validator.is_shape_equal(matrix.shape[1], percentages.shape[0], custom_message="Number of columns in 'matrix' and length of 'percentages' are different")
+        Validator.is_shape_equal(
+            matrix.shape[1],
+            percentages.shape[0],
+            custom_message="Number of columns in 'matrix' and length of 'percentages' are different",
+        )
 
     if direction is not None:
-        Validator.is_type_valid(direction, np.ndarray, 'direction')
+        Validator.is_type_valid(direction, np.ndarray, "direction")
         # check if matrix and direction have the same length
-        Validator.is_shape_equal(matrix.shape[1], direction.shape[0], custom_message="Number of columns in 'matrix' and length of 'direction' are different")
+        Validator.is_shape_equal(
+            matrix.shape[1],
+            direction.shape[0],
+            custom_message="Number of columns in 'matrix' and length of 'direction' are different",
+        )
 
-    Validator.is_type_valid(step, (int, np.integer, np.ndarray), 'step')
+    Validator.is_type_valid(step, (int, np.integer, np.ndarray), "step")
     if isinstance(step, np.ndarray):
         # check if matrix and step have the same length
-        Validator.is_shape_equal(matrix.shape[1], step.shape[0], custom_message="Number of columns in 'matrix' and length of 'step' are different")
+        Validator.is_shape_equal(
+            matrix.shape[1],
+            step.shape[0],
+            custom_message="Number of columns in 'matrix' and length of 'step' are different",
+        )
 
     if indexes is not None:
-        Validator.is_type_valid(indexes, np.ndarray, 'indexes')
+        Validator.is_type_valid(indexes, np.ndarray, "indexes")
         Validator.are_indexes_valid(indexes, matrix.shape[1])
-        
+
     results = []
 
     # size of changes of matrix values
@@ -144,9 +167,14 @@ def percentage_modification(matrix: np.ndarray, percentages: int | np.ndarray, d
 
     # vectors with subsequent changes for criteria in matrix
     if isinstance(step, (int, np.integer)):
-        percentages_changes = np.array([np.arange(step, p+step, step) / 100 for p in percentages_values], dtype='object')
+        percentages_changes = np.array(
+            [np.arange(step, p + step, step) / 100 for p in percentages_values], dtype="object"
+        )
     else:
-        percentages_changes = np.array([np.arange(step[idx], p+step[idx], step[idx]) / 100 for idx, p in enumerate(percentages_values)], dtype='object')
+        percentages_changes = np.array(
+            [np.arange(step[idx], p + step[idx], step[idx]) / 100 for idx, p in enumerate(percentages_values)],
+            dtype="object",
+        )
 
     # increasing or decreasing matrix values
     direction_values = None
@@ -170,14 +198,14 @@ def percentage_modification(matrix: np.ndarray, percentages: int | np.ndarray, d
                 changes = percentages_changes[crit_idx]
             else:
                 changes = list(product(*percentages_changes[crit_idx]))
-            
+
             for change in changes:
                 diff = matrix[alt_idx, crit_idx] * change
-                
+
                 change_direction = direction_values[crit_idx]
                 if not isinstance(crit_idx, (int, np.integer)):
                     change_direction = [direction_values[crit_idx][0]]
-                
+
                 for val in change_direction:
                     if isinstance(val, (int, np.integer)):
                         new_matrix = modify_matrix(matrix, alt_idx, crit_idx, diff, val)
@@ -187,5 +215,5 @@ def percentage_modification(matrix: np.ndarray, percentages: int | np.ndarray, d
                             change_val = tuple(c * v for c in change)
                             new_matrix = modify_matrix(matrix, alt_idx, crit_idx, diff, v)
                             results.append((alt_idx, tuple(crit_idx), change_val, new_matrix))
-    
+
     return results

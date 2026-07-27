@@ -1,11 +1,13 @@
 # Copyright (C) 2024 Jakub Więckowski
 
 import numpy as np
-from ..validator import Validator
+
 from ..utils import memory_guard
+from ..validator import Validator
+
 
 @memory_guard
-def remove_alternatives(matrix: np.ndarray, indexes: None | int | np.ndarray = None) -> list[tuple[int, np.ndarray]]:
+def remove_alternatives(matrix: np.ndarray, indexes: int | np.ndarray | None = None) -> list[tuple[int, np.ndarray]]:
     """
     Remove one or more alternatives from a decision matrix.
 
@@ -15,7 +17,7 @@ def remove_alternatives(matrix: np.ndarray, indexes: None | int | np.ndarray = N
         2D array with a decision matrix containing multiple criteria and alternatives.
 
     indexes : None | int | ndarray, optional, default=None
-        Index or array of indexes specifying which alternative to remove. 
+        Index or array of indexes specifying which alternative to remove.
         If None, one alternative will be subsequently removed by default.
 
     Returns:
@@ -26,7 +28,7 @@ def remove_alternatives(matrix: np.ndarray, indexes: None | int | np.ndarray = N
     Examples:
     -----------
     Example 1: Remove one alternative (default behavior)
-    
+
     >>> matrix = np.array([
     ...     [1, 2, 3, 4],
     ...     [1, 2, 3, 4],
@@ -39,7 +41,7 @@ def remove_alternatives(matrix: np.ndarray, indexes: None | int | np.ndarray = N
     ...     print(result)
 
     Example 2: Remove alternative at a specific index
-    
+
     >>> matrix = np.array([
     ...     [1, 2, 3, 4],
     ...     [1, 2, 3, 4],
@@ -52,7 +54,7 @@ def remove_alternatives(matrix: np.ndarray, indexes: None | int | np.ndarray = N
     ...     print(result)
 
     Example 3: Remove alternatives with specified indexes (1D array)
-    
+
     >>> matrix = np.array([
     ...     [1, 2, 3, 4],
     ...     [1, 2, 3, 4],
@@ -65,7 +67,7 @@ def remove_alternatives(matrix: np.ndarray, indexes: None | int | np.ndarray = N
     ...     print(result)
 
     Example 4: Remove alternatives with specified indexes (mixed-type array)
-    
+
     >>> matrix = np.array([
     ...     [1, 2, 3, 4],
     ...     [1, 2, 3, 4],
@@ -77,20 +79,20 @@ def remove_alternatives(matrix: np.ndarray, indexes: None | int | np.ndarray = N
     >>> for result in results:
     ...     print(result)
     """
-    
-    Validator.is_type_valid(matrix, np.ndarray, 'matrix')
+
+    Validator.is_type_valid(matrix, np.ndarray, "matrix")
 
     alt_indexes = None
     if indexes is None:
         # generate vector of subsequent alternative indexes to remove
         alt_indexes = np.arange(0, matrix.shape[1])
     else:
-        Validator.is_type_valid(indexes, (int, np.integer, np.ndarray), 'indexes')
+        Validator.is_type_valid(indexes, (int, np.integer, np.ndarray), "indexes")
         Validator.are_indexes_valid(indexes, matrix.shape[0])
 
         if isinstance(indexes, int):
             alt_indexes = np.array([indexes])
-        else: 
+        else:
             alt_indexes = indexes
 
     data = []
@@ -100,7 +102,7 @@ def remove_alternatives(matrix: np.ndarray, indexes: None | int | np.ndarray = N
             new_matrix = np.delete(matrix, a_idx, axis=0)
 
             data.append((a_idx, new_matrix))
-        except:
-            raise ValueError(f'Calculation error. Check elements in {i} index')
+        except Exception:
+            raise ValueError(f"Calculation error. Check elements in {i} index") from None
 
     return data

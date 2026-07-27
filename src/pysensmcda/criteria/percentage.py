@@ -1,12 +1,21 @@
 # Copyright (C) 2023 - 2024 Jakub Więckowski
 
-import numpy as np
 from itertools import product
-from ..validator import Validator
+
+import numpy as np
+
 from ..utils import memory_guard
+from ..validator import Validator
+
 
 @memory_guard
-def percentage_modification(weights: np.ndarray, percentages: int | np.ndarray, direction: None | np.ndarray = None, indexes: None | np.ndarray = None, step: int | float = 1) -> list[tuple[int | tuple[int], tuple[float], np.ndarray]]:
+def percentage_modification(
+    weights: np.ndarray,
+    percentages: int | np.ndarray,
+    direction: np.ndarray | None = None,
+    indexes: np.ndarray | None = None,
+    step: int | float = 1,
+) -> list[tuple[int | tuple[int], tuple[float], np.ndarray]]:
     """
     Modify a set of criteria weights based on specified percentage changes, directions, and indexes.
 
@@ -16,7 +25,7 @@ def percentage_modification(weights: np.ndarray, percentages: int | np.ndarray, 
         1D array representing the initial criteria weights. Should sum up to 1.
 
     percentages : int | ndarray
-        Percentage changes to be applied to the criteria weights. 
+        Percentage changes to be applied to the criteria weights.
         If int, the same percentage change is applied to all criteria.
         If ndarray, it specifies the percentage change for each criterion individually.
 
@@ -40,7 +49,7 @@ def percentage_modification(weights: np.ndarray, percentages: int | np.ndarray, 
     Examples:
     ----------
     Example 1: Modify weights with a single percentage change
-    
+
     >>> weights = np.array([0.3, 0.3, 0.4])
     >>> percentage = 5
     >>> results = percentage_modification(weights, percentage)
@@ -48,7 +57,7 @@ def percentage_modification(weights: np.ndarray, percentages: int | np.ndarray, 
     ...     print(r)
 
     Example 2: Modify weights with percentages, specific indexes, and step size
-    
+
     >>> weights = np.array([0.3, 0.3, 0.4])
     >>> percentages = np.array([5, 5, 5])
     >>> indexes = np.array([[0, 1], 2], dtype='object')
@@ -57,7 +66,7 @@ def percentage_modification(weights: np.ndarray, percentages: int | np.ndarray, 
     ...     print(r)
 
     Example 3: Modify weights with percentages and specific direction for each criterion
-    
+
     >>> weights = np.array([0.3, 0.3, 0.4])
     >>> percentages = np.array([6, 4, 5])
     >>> direction = np.array([-1, 1, -1])
@@ -66,7 +75,7 @@ def percentage_modification(weights: np.ndarray, percentages: int | np.ndarray, 
     ...     print(r)
 
     Example 4: Modify weights with percentages, specific indexes, and individual step sizes
-    
+
     >>> weights = np.array([0.3, 0.3, 0.4])
     >>> percentages = np.array([6, 4, 8])
     >>> indexes = np.array([0, 2])
@@ -85,7 +94,7 @@ def percentage_modification(weights: np.ndarray, percentages: int | np.ndarray, 
         else:
             modified_criteria = len(crit_idx)
             new_weights[crit_idx] = weights[crit_idx] + diff * direction_val
-        
+
         equal_diff = np.sum(diff) / (weights.shape[0] - modified_criteria)
         # adjust weights to sum up to 1
         for idx, w in enumerate(weights):
@@ -95,21 +104,25 @@ def percentage_modification(weights: np.ndarray, percentages: int | np.ndarray, 
             else:
                 if idx not in crit_idx:
                     new_weights[idx] = w + equal_diff * (direction_val * -1)
-        
+
         return new_weights / np.sum(new_weights)
 
-    Validator.is_type_valid(weights, np.ndarray, 'weights')
-    Validator.is_dimension_valid(weights, 1, 'weights')
+    Validator.is_type_valid(weights, np.ndarray, "weights")
+    Validator.is_dimension_valid(weights, 1, "weights")
     Validator.is_sum_valid(weights, 1)
-    Validator.is_type_valid(percentages, (int, np.integer, np.ndarray), 'percentages')
+    Validator.is_type_valid(percentages, (int, np.integer, np.ndarray), "percentages")
     if isinstance(percentages, np.ndarray):
-        Validator.is_shape_equal(weights.shape, percentages.shape, custom_message="Shapes of 'weights' and 'percentages' are different")
+        Validator.is_shape_equal(
+            weights.shape, percentages.shape, custom_message="Shapes of 'weights' and 'percentages' are different"
+        )
     if direction is not None:
-        Validator.is_type_valid(direction, np.ndarray, 'direction')
-        Validator.is_shape_equal(weights.shape, direction.shape, custom_message="Shapes of 'weights' and 'direction' are different")
-        Validator.is_in_list(direction, [-1, 1], 'direction')
-    if indexes is not None:    
-        Validator.is_type_valid(indexes, np.ndarray, 'indexes')
+        Validator.is_type_valid(direction, np.ndarray, "direction")
+        Validator.is_shape_equal(
+            weights.shape, direction.shape, custom_message="Shapes of 'weights' and 'direction' are different"
+        )
+        Validator.is_in_list(direction, [-1, 1], "direction")
+    if indexes is not None:
+        Validator.is_type_valid(indexes, np.ndarray, "indexes")
         Validator.are_indexes_valid(indexes, weights.shape[0])
 
     results = []
@@ -122,7 +135,7 @@ def percentage_modification(weights: np.ndarray, percentages: int | np.ndarray, 
         percentages_values = percentages
 
     # vectors with subsequent changes for criteria
-    percentages_changes = np.array([np.arange(step, p+step, step) / 100 for p in percentages_values], dtype='object')
+    percentages_changes = np.array([np.arange(step, p + step, step) / 100 for p in percentages_values], dtype="object")
 
     # increasing or decreasing weights
     direction_values = None
@@ -143,14 +156,14 @@ def percentage_modification(weights: np.ndarray, percentages: int | np.ndarray, 
             changes = percentages_changes[crit_idx]
         else:
             changes = list(product(*percentages_changes[crit_idx]))
-        
+
         for change in changes:
             diff = weights[crit_idx] * change
 
             change_direction = direction_values[crit_idx]
             if not isinstance(crit_idx, (int, np.integer)):
                 change_direction = [direction_values[crit_idx][0]]
-                
+
             for val in change_direction:
                 if isinstance(val, (int, np.integer)):
                     new_weights = modify_weights(weights, crit_idx, diff, val)
@@ -162,4 +175,3 @@ def percentage_modification(weights: np.ndarray, percentages: int | np.ndarray, 
                         results.append((tuple(crit_idx), change_val, new_weights))
 
     return results
-

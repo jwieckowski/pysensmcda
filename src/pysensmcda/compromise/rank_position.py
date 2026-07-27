@@ -2,8 +2,10 @@
 
 import numpy as np
 from scipy.stats import rankdata
-from ..validator import Validator
+
 from ..utils import memory_guard
+from ..validator import Validator
+
 
 @memory_guard
 def rank_position(rankings: np.ndarray) -> np.ndarray:
@@ -19,7 +21,7 @@ def rank_position(rankings: np.ndarray) -> np.ndarray:
     ---------
         ndarray
             Vector including compromise ranking.
-    
+
     Example:
     ---------
         >>> rankings = np.array([[3, 2, 3],
@@ -29,8 +31,8 @@ def rank_position(rankings: np.ndarray) -> np.ndarray:
         >>> rank = rank_position_method(rankings)
 
     """
-    Validator.is_type_valid(rankings, np.ndarray, 'rankings')
+    Validator.is_type_valid(rankings, np.ndarray, "rankings")
 
-    preference = 1 / (np.sum((1 / rankings), axis = 1))
-    
+    preference = 1 / (np.sum((1 / rankings), axis=1))
+
     return rankdata(preference)

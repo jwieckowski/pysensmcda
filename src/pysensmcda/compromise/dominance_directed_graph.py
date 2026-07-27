@@ -3,8 +3,10 @@
 import numpy as np
 from numpy.linalg import matrix_power
 from scipy.stats import rankdata
-from ..validator import Validator
+
 from ..utils import memory_guard
+from ..validator import Validator
+
 
 @memory_guard
 def dominance_directed_graph(rankings: np.ndarray) -> np.ndarray:
@@ -20,7 +22,7 @@ def dominance_directed_graph(rankings: np.ndarray) -> np.ndarray:
     ----------
         ndarray
             Numpy array containing compromised ranking.
-    
+
     Example:
     ------------
         >>> rankings = np.array([[3, 2, 3],
@@ -29,7 +31,7 @@ def dominance_directed_graph(rankings: np.ndarray) -> np.ndarray:
         >>>                     [1, 1, 1]])
         >>> compromised_ranking = dominance_directed_graph(rankings)
     """
-    Validator.is_type_valid(rankings, np.ndarray, 'rankings')
+    Validator.is_type_valid(rankings, np.ndarray, "rankings")
 
     alt_num = rankings.shape[0]
 
@@ -40,5 +42,5 @@ def dominance_directed_graph(rankings: np.ndarray) -> np.ndarray:
             A[idx, ranking > ranking[idx]] += 1
         enhanced_dominant_matrix = A + matrix_power(A, 2)
         final_points += enhanced_dominant_matrix
-    
+
     return rankdata(-np.sum(final_points, axis=1))

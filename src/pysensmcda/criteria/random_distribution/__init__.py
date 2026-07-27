@@ -1,6 +1,6 @@
-from .chisquare_distribution import *
-from .laplace_distribution import *
-from .normal_distribution import *
-from .random_distribution import *
-from .triangular_distribution import *
-from .uniform_distribution import *
+from .chisquare_distribution import chisquare_distribution as chisquare_distribution
+from .laplace_distribution import laplace_distribution as laplace_distribution
+from .normal_distribution import normal_distribution as normal_distribution
+from .random_distribution import random_distribution as random_distribution
+from .triangular_distribution import triangular_distribution as triangular_distribution
+from .uniform_distribution import uniform_distribution as uniform_distribution
