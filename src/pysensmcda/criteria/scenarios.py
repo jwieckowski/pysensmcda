@@ -110,17 +110,17 @@ def generate_weights_scenarios(
                 n, max_points, current = stack.pop()
                 if n == 2:
                     for i in range(max_points + 1):
-                        result = [i, max_points - i, *current]
+                        result = [i, (max_points - i), *current]
                         local_results.append(tuple(result))
                         if len(local_results) == 10000:
                             pickle.dump(local_results, f)
                             local_results = []
                 elif n == no_crit:
                     for i in worker_list:
-                        stack.append((n - 1, i, max_points - i, *current))
+                        stack.append((n - 1, i, [max_points - i, *current]))
                 else:
                     for i in range(max_points + 1):
-                        stack.append((n - 1, i, max_points - i, *current))
+                        stack.append((n - 1, i, [max_points - i, *current]))
             pickle.dump(local_results, f)
 
     def weight_gen(stack: deque, iters_num: int) -> np.ndarray:
@@ -134,7 +134,7 @@ def generate_weights_scenarios(
 
                 if n == 2:
                     for i in range(max_points + 1):
-                        result = [i, max_points - i, *current]
+                        result = [i, (max_points - i), *current]
                         results.append(tuple(result))
                         pbar.update(1)
                 else:
