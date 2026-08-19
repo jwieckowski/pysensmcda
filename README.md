@@ -1,4 +1,5 @@
 [![github](https://img.shields.io/badge/github-repo-000.svg?logo=github&labelColor=gray&color=blue)](https://github.com/jwieckowski/pysensmcda)
+[![Read the Docs](https://img.shields.io/badge/Read%20the%20Docs-8CA1AF?logo=readthedocs&logoColor=fff)](https://pysensmcda.readthedocs.io/en/latest/)
 [![Version](https://img.shields.io/pypi/v/pysensmcda)](https://pypi.org/project/pysensmcda/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
@@ -17,6 +18,9 @@ In essence, this package offers tools for:
 - Ranking sensitivity analysis
 - Perturbation generation
 - Weights generation
+- Weight space exploration under partial or absent preference information
+- Stochastic and exhaustive acceptability analysis
+- Robustness and stability metrics
 - Visualizations of sensitivity analysis
 
 ## Installation
@@ -38,25 +42,84 @@ uv sync
 
 ## Testing
 
-The modules performance can be verified with `pytest`
+The modules performance can be verified with `pytest` library
 
 ```Bash
-uv run pytest tests
+pip install pytest
+pytest tests
 ```
 
-<!--
+Regression against published results is marked as slow and can be skipped:
+
+```Bash
+pytest -m "not slow"
+```
+
 ## Citation
 
-If you use `PySensMCDA` in you work, please cite the following [publication](https://scholar.google.pl/):
+If you use `PySensMCDA` in you work, please cite the following [publication](https://www.sciencedirect.com/science/article/pii/S2352711024001171):
 
-> Citation
+> Paradowski, B., Więckowski, J., & Sałabun, W. (2024). PySensMCDA: A novel tool for sensitivity analysis in multi-criteria problems. SoftwareX, 27, 101746.
 
 As BibTeX:
 
 ```
-citation
+@article{paradowski2024pysensmcda,
+  title={PySensMCDA: A novel tool for sensitivity analysis in multi-criteria problems},
+  author={Paradowski, Bartosz and Wi{\k{e}}ckowski, Jakub and Sa{\l}abun, Wojciech},
+  journal={SoftwareX},
+  volume={27},
+  pages={101746},
+  year={2024},
+  publisher={Elsevier}
+}
 ```
--->
+
+## What's new in 2.0
+
+Version 1 answered the question _"what happens to the ranking if this input changes?"_ by perturbing a decision problem and observing the result. Version 2 adds the complementary direction: _"what would the inputs have to be for this alternative to win?"_ - and the machinery to summarise many rankings at once, whatever produced them.
+
+### Four new submodules
+
+- **`sampling`** - everything that generates weight vectors or uncertain decision matrices, kept separate from the analyses that consume them. Uniform and Dirichlet sampling of the weight simplex, ordinal preference information, arbitrary linear constraints via Hit-And-Run, exhaustive simplex grids, and criteria uncertainty with absolute or relative tolerances.
+- **`smaa`** - the Stochastic Multicriteria Acceptability Analysis family: rank acceptability indices, central weight vectors, confidence factors, holistic and _k_-best-ranks measures, ordinal criteria, and an exact linear-programming route for additive models.
+- **`eors`** - the Exhaustive Objective Ranking Solution: a deterministic, reproducible exploration of the weight space with kernel density smoothing, degrees of confidence, and local sensitivity diagnostics.
+- **`robustness`** - metrics summarising a collection of rankings: stability coefficients, decision entropy, pairwise winning indices.
+
+### A common contract
+
+Every function in `robustness` takes the same input - an `(n_rankings, m)` array of rankings — and nothing else. The same metric therefore applies to a SMAA simulation, an EORS weight grid, several MCDA methods compared side by side, or the perturbation functions of version 1:
+
+```Python
+from pysensmcda.robustness import rs_coefficient
+
+rs_coefficient(simulation.rankings)   # from pysensmcda.smaa.simulate
+rs_coefficient(results.rankings)      # from pysensmcda.eors.eors
+```
+
+### Any MCDA method, including your own
+
+`pysensmcda.methods` defines the calling convention shared by every function that takes a `method` argument:
+
+```Python
+method(matrix, weights, types) -> preferences
+```
+
+Any `pymcdm` method instance satisfies it directly, and so does any plain function or callable object — no inheritance, registration or wrapper required. The ranking direction is read from the method where it advertises one, so methods ranking by lowest preference value, such as VIKOR or SPOTIS, need no special handling. It can always be set explicitly through the `reverse_ranking` argument.
+
+```Python
+from pymcdm.methods import TOPSIS, VIKOR
+from pysensmcda.smaa import simulate
+
+simulate(TOPSIS(), matrix, types, num_samples=10000, seed=0)
+simulate(VIKOR(), matrix, types, num_samples=10000, seed=0)     # direction detected automatically
+simulate(lambda m, w, t: m @ w, matrix, types, num_samples=10000, seed=0)
+```
+
+### Breaking changes
+
+- **`compromise.iterative_compromise`** now takes `methods` as a mapping from a name to a ready-to-call method, `dict[str, MCDAMethod]`, replacing the nested dictionary of initialisation and call parameters used in version 1. Methods needing one-time setup, such as `COMET`, are wrapped in a plain function following the same convention — see the docstring for an example.
+- Results of the new submodules are returned as dataclasses rather than tuples. Existing version 1 functions are unchanged.
 
 ## Modules and functionalities
 
@@ -126,6 +189,69 @@ citation
 
 <br/>
 
+- ### Sampling:
+
+| Name                                         |                  Reference                   |
+| -------------------------------------------- | :------------------------------------------: |
+| Uniform simplex sampling                     |        [[20]](#ref20) [[31]](#ref31)         |
+| Dirichlet weights                            |                      -                       |
+| Ordered simplex - ordinal preference         | [[17]](#ref17) [[30]](#ref30) [[31]](#ref31) |
+| Spherical simplex - alternative weight space |        [[17]](#ref17) [[31]](#ref31)         |
+| Weight constraints - preference information  |                [[17]](#ref17)                |
+| Hit-And-Run - constrained weight generation  | [[21]](#ref21) [[22]](#ref22) [[23]](#ref23) |
+| Simplex grid - exhaustive weight enumeration |                [[25]](#ref25)                |
+| Uniform matrix - uncertain criteria values   |                [[16]](#ref16)                |
+| Ordinal values simulation                    |                [[18]](#ref18)                |
+| Euclidean projection onto the simplex        |                [[24]](#ref24)                |
+
+<br/>
+
+- ### SMAA:
+
+| Name                                     |   Reference    |
+| ---------------------------------------- | :------------: |
+| Simulation over the weight space         | [[20]](#ref20) |
+| Rank acceptability indices               | [[17]](#ref17) |
+| Central weight vectors                   | [[16]](#ref16) |
+| Favourable weight bounds                 | [[16]](#ref16) |
+| Confidence factors                       | [[16]](#ref16) |
+| Cross confidence factors                 | [[19]](#ref19) |
+| Holistic acceptability & metaweights     | [[17]](#ref17) |
+| _k_ best ranks acceptability             | [[17]](#ref17) |
+| Central _k_ best ranks weight vectors    | [[17]](#ref17) |
+| SMAA-2                                   | [[17]](#ref17) |
+| SMAA-O - ordinal criteria                | [[18]](#ref18) |
+| Exact acceptability - linear programming | [[16]](#ref16) |
+| Exact efficiency test                    | [[16]](#ref16) |
+| Exact favourable weight bounds           | [[16]](#ref16) |
+
+<br/>
+
+- ### EORS:
+
+| Name                           |           Reference           |
+| ------------------------------ | :---------------------------: |
+| Exhaustive objective ranking   | [[26]](#ref26) [[27]](#ref27) |
+| KDE preference modes           |        [[27]](#ref27)         |
+| Degrees of confidence          | [[26]](#ref26) [[27]](#ref27) |
+| Local weight-space sensitivity |        [[28]](#ref28)         |
+| Criterion sensitivity index    |        [[28]](#ref28)         |
+| Fragility index                |        [[28]](#ref28)         |
+
+<br/>
+
+- ### Robustness:
+
+| Name                       |   Reference    |
+| -------------------------- | :------------: |
+| Ranking stability (RS)     | [[29]](#ref29) |
+| Balance point (BP)         | [[29]](#ref29) |
+| Pairwise winning indices   |       -        |
+| Decision entropy - choice  |       -        |
+| Decision entropy - ranking |       -        |
+
+<br/>
+
 - ### Graphs:
 
 | Name                             |
@@ -136,12 +262,19 @@ citation
 | Rankings distribution            |
 | Values distribution              |
 | Weights barplot                  |
+| Rank acceptability barplot       |
+| Central weights plot             |
+| Preference density               |
+| Sensitivity heatmap              |
+| Coefficient barplot              |
+| Ranking ranges                   |
 
 ## Usage example
 
 - General usage examples see [`examples.ipynb`](./examples/examples.ipynb)
 - Graphs submodule usage examples see [`graphs_examples.ipynb`](./examples/graphs_examples.ipynb)
 - Literature example analysis see [`literature_example.ipynb`](./examples/literature_example.ipynb)
+- Weight space exploration, acceptability analysis and robustness metrics see [`robustness_examples.ipynb`](./examples/robustness_examples.ipynb)
 
 ## Related work
 
@@ -183,3 +316,35 @@ Don't forget to check out these other amazing software packages!
 <a name="ref14">**[14]**</a> Kolbowicz, M., Nowak, M., & Więckowski, J. (2024). A multi-criteria system for performance assessment and support decision-making based on the example of Premier League top football strikers.
 
 <a name="ref15">**[15]**</a> Triantaphyllou, E., & Sánchez, A. (1997). A sensitivity analysis approach for some deterministic multi‐criteria decision‐making methods. Decision sciences, 28(1), 151-194.
+
+<a name="ref16">**[16]**</a> Lahdelma, R., Hokkanen, J., & Salminen, P. (1998). SMAA-stochastic multiobjective acceptability analysis. European journal of operational research, 106(1), 137-143.
+
+<a name="ref17">**[17]**</a> Lahdelma, R., & Salminen, P. (2001). SMAA-2: Stochastic multicriteria acceptability analysis for group decision making. Operations research, 49(3), 444-454.
+
+<a name="ref18">**[18]**</a> Lahdelma, R., Miettinen, K., & Salminen, P. (2003). Ordinal criteria in stochastic multicriteria acceptability analysis (SMAA). European Journal of Operational Research, 147(1), 117-127.
+
+<a name="ref19">**[19]**</a> Lahdelma, R., & Salminen, P. (2006). Classifying efficient alternatives in SMAA using cross confidence factors. European Journal of Operational Research, 170(1), 228-240.
+
+<a name="ref20">**[20]**</a> Tervonen, T., & Lahdelma, R. (2007). Implementing stochastic multicriteria acceptability analysis. European journal of operational research, 178(2), 500-513.
+
+<a name="ref21">**[21]**</a> Smith, R. L. (1984). Efficient Monte Carlo procedures for generating points uniformly distributed over bounded regions. Operations Research, 32(6), 1296-1308.
+
+<a name="ref22">**[22]**</a> Tervonen, T., van Valkenhoef, G., Baştürk, N., & Postmus, D. (2013). Hit-and-run enables efficient weight generation for simulation-based multiple criteria decision analysis. European Journal of Operational Research, 224(3), 552-559.
+
+<a name="ref23">**[23]**</a> van Valkenhoef, G., Tervonen, T., & Postmus, D. (2014). Notes on ‘Hit-And-Run enables efficient weight generation for simulation-based multiple criteria decision analysis’. European Journal of Operational Research, 239(3), 865-867.
+
+<a name="ref24">**[24]**</a> Duchi, J., Shalev-Shwartz, S., Singer, Y., & Chandra, T. (2008, July). Efficient projections onto the l 1-ball for learning in high dimensions. In Proceedings of the 25th international conference on Machine learning (pp. 272-279).
+
+<a name="ref25">**[25]**</a> Scheffé, H. (1958). Experiments with mixtures. Journal of the Royal Statistical Society: Series B (Methodological), 20(2), 344-360.
+
+<a name="ref26">**[26]**</a> Paradowski, B., & Salabun, W. (2024, December). Enhancing objective decision-making with exhaustive objective ranking solution (EORS). In 2024 IEEE 63rd Conference on Decision and Control (CDC) (pp. 8908-8913). IEEE.
+
+<a name="ref27">**[27]**</a> Paradowski, B. (2025). Towards robust objective decision-making: sensitivity analysis and comparative evaluation of the EORS approach. Procedia Computer Science, 270, 6223-6232.
+
+<a name="ref28">**[28]**</a> Paradowski, B. (2026, June). From Exhaustive Robustness to Local Sensitivity: An Extension of the EORS Framework. In International Conference on Computational Science (pp. 434-447). Cham: Springer Nature Switzerland.
+
+<a name="ref29">**[29]**</a> Paradowski, B., Wątróbski, J., & Sałabun, W. (2025). Novel coefficients for improved robustness in multi-criteria decision analysis. Artificial Intelligence Review, 58(10), 298.
+
+<a name="ref30">[30]</a> Barron, F. H., & Barrett, B. E. (1996). Decision quality using ranked attribute weights. Management science, 42(11), 1515-1523.
+
+<a name="ref31">[31]</a> Rubinstein, R. Y. (1982). Generating random vectors uniformly distributed inside and on the surface of different regions. European Journal of Operational Research, 10(2), 205-209.
