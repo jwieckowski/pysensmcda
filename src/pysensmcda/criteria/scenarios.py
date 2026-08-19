@@ -99,13 +99,21 @@ def generate_weights_scenarios(
     >>> # results will be saved to '4crit_0.1.npy'
     """
 
+    def temp_file_path(temp_dir: str, worker_id: int) -> str:
+        """
+        Internal function building the path of a worker's temporary file.
+
+        Uses os.path.join so that the correct separator is applied on every platform.
+        """
+        return os.path.join(temp_dir, f"w_gen__temp_{worker_id}.pkl")
+
     def weight_gen_worker(stack: deque, worker_list: np.ndarray, no_crit: int, worker_id: int, temp_dir: str) -> None:
         """
         Internal worker function for weights generation on multiple processes with partial results saving during runtime
         to temporary files
         """
         local_results = []
-        with open(rf"{temp_dir}\w_gen__temp_{worker_id}.pkl", "wb") as f:
+        with open(temp_file_path(temp_dir, worker_id), "wb") as f:
             while stack:
                 n, max_points, current = stack.pop()
                 if n == 2:
@@ -148,7 +156,7 @@ def generate_weights_scenarios(
         """
         for worker_id in range(cores_num):
             try:
-                os.remove(rf"{temp_dir}\w_gen__temp_{worker_id}.pkl")
+                os.remove(temp_file_path(temp_dir, worker_id))
             except FileNotFoundError:
                 pass
 
@@ -203,7 +211,7 @@ def generate_weights_scenarios(
 
         with NpyAppendArray(f"{file_name}.npy", delete_if_exists=True) as npaa:
             for worker_id in range(cores_num):
-                with open(rf"{temp_dir}\w_gen__temp_{worker_id}.pkl", "rb") as f:
+                with open(temp_file_path(temp_dir, worker_id), "rb") as f:
                     while True:
                         try:
                             temp_results = np.round(np.array(pickle.load(f)) * step, precision)
