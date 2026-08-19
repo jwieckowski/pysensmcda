@@ -41,10 +41,7 @@ dependencies = [
     "npy-append-array>=0.9,<1",
     "numpy>=1.26,<3",
     "pandas>=2.2,<3",
-    # NOTE: pinned below 1.3 - COPRAS numerics changed in pymcdm>=1.3 (zero-handling
-    # in ranking/promotion & ranking/demotion produces NaNs), breaking 2 existing
-    # tests. Needs a proper compatibility fix before widening this range.
-    "pymcdm>=1.2,<1.3",
+    "pymcdm>=1.2,<=1.4",
     "scipy>=1.11,<2",
     "seaborn>=0.13,<1",
     "tqdm>=4.65,<5",
@@ -112,6 +109,9 @@ warn_redundant_casts = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "--cov=pysensmcda --cov-report=term-missing"
+markers = [
+    "slow: regression against published SMAA results (K = 100 000, ~75 s)",
+]
 
 [tool.coverage.run]
 source = ["src/pysensmcda"]

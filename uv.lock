@@ -2332,20 +2332,41 @@ wheels = [
 name = "pymcdm"
 version = "1.2.0"
 source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "python_full_version < '3.11'",
+]
 dependencies = [
-    { name = "matplotlib", version = "3.10.9", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "matplotlib", version = "3.11.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
-    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
-    { name = "numpy", version = "2.5.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "scipy", version = "1.15.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
-    { name = "scipy", version = "1.18.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "matplotlib", version = "3.10.9", source = { registry = "https://pypi.org/simple" } },
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" } },
+    { name = "scipy", version = "1.15.3", source = { registry = "https://pypi.org/simple" } },
     { name = "tabulate" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/ff/5f/050bd36194a000650d0f6660ef7d66e80864183abcf35ec0f2faf350e40c/pymcdm-1.2.0.tar.gz", hash = "sha256:eeb69029f1fdbb7a01a18ac58c3f100e7cbf4b51c0fe198e9a2c173470bc7bc0", size = 74442, upload-time = "2023-08-11T08:17:55.891Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/cd/20/fe11f598d61439c1d3501b42665e28b9732602f10e9d7033a1e1debd2d5d/pymcdm-1.2.0-py3-none-any.whl", hash = "sha256:e4c4e1168e8bace889b9453a3e58b9b571264fab5d068e66e49313dddb626f41", size = 106110, upload-time = "2023-08-11T08:17:44.355Z" },
+]
+
+[[package]]
+name = "pymcdm"
+version = "1.4.0"
+source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "python_full_version >= '3.15'",
+    "python_full_version >= '3.12' and python_full_version < '3.15'",
+    "python_full_version == '3.11.*'",
+]
+dependencies = [
+    { name = "matplotlib", version = "3.11.1", source = { registry = "https://pypi.org/simple" } },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "numpy", version = "2.5.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "pandas" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "scipy", version = "1.18.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "tabulate" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/a7/24/e8294fd10944c8182e44eaf3699928fb6c86fde4587c670afeb5c5c1e493/pymcdm-1.4.0.tar.gz", hash = "sha256:8352046eba2ae65a54cb3a066c981f518d41e904b96f34e7dc5f8f4cc1d121bd", size = 128203, upload-time = "2026-01-31T17:34:05.144Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f4/75/80e26eac6d870be5efea229827c18f9de28f9be626cbc25980bb54ae83a9/pymcdm-1.4.0-py3-none-any.whl", hash = "sha256:2ace9466e796f13cbabd673d9f971f40903fdc677a19f72e3a23ca4ee67433c3", size = 142446, upload-time = "2026-01-31T17:34:03.649Z" },
 ]
 
 [[package]]
@@ -2370,7 +2391,8 @@ dependencies = [
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
     { name = "numpy", version = "2.5.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "pandas" },
-    { name = "pymcdm" },
+    { name = "pymcdm", version = "1.2.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "pymcdm", version = "1.4.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "scipy", version = "1.15.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
     { name = "scipy", version = "1.18.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
@@ -2414,7 +2436,7 @@ requires-dist = [
     { name = "npy-append-array", specifier = ">=0.9,<1" },
     { name = "numpy", specifier = ">=1.26,<3" },
     { name = "pandas", specifier = ">=2.2,<3" },
-    { name = "pymcdm", specifier = ">=1.2,<1.3" },
+    { name = "pymcdm", specifier = ">=1.2,<=1.4" },
     { name = "scipy", specifier = ">=1.11,<2" },
     { name = "seaborn", specifier = ">=0.13,<1" },
     { name = "sphinx-autoapi", marker = "extra == 'docs'" },
