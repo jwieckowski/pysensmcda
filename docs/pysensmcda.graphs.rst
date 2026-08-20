@@ -2,6 +2,22 @@ Graphs
 =======
 
 
+Central weights plot
+------------------------------------------
+
+.. automodule:: pysensmcda.graphs.central_weights_plot
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+Coefficient barplot
+----------------------------------------
+
+.. automodule:: pysensmcda.graphs.coefficient_barplot
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 Heatmap
 --------------------------------
 
@@ -18,6 +34,14 @@ Promotion/demotion ranking
    :undoc-members:
    :show-inheritance:
 
+Preference density
+--------------------------------------
+
+.. automodule:: pysensmcda.graphs.preference_density
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 Preference distribution
 -------------------------------------------------
 
@@ -26,10 +50,34 @@ Preference distribution
    :undoc-members:
    :show-inheritance:
 
+Rank acceptability barplot
+-------------------------------------------------
+
+.. automodule:: pysensmcda.graphs.rank_acceptability_barplot
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+Ranking ranges
+---------------------------------------
+
+.. automodule:: pysensmcda.graphs.ranking_ranges
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 Ranking distribution
 -----------------------------------------------
 
 .. automodule:: pysensmcda.graphs.rankings_distribution
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+Sensitivity heatmap
+----------------------------------------
+
+.. automodule:: pysensmcda.graphs.sensitivity_heatmap
    :members:
    :undoc-members:
    :show-inheritance:

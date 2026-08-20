@@ -7,9 +7,13 @@ Modules
    pysensmcda.alternative
    pysensmcda.compromise
    pysensmcda.criteria
+   pysensmcda.eors
    pysensmcda.graphs
    pysensmcda.probabilistic
    pysensmcda.ranking
+   pysensmcda.robustness
+   pysensmcda.sampling
+   pysensmcda.smaa
 
 Results sensitivity assessment
 ---------------------------------------

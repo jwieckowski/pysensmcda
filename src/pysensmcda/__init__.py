@@ -8,6 +8,9 @@ from . import (
     criteria as criteria,
 )
 from . import (
+    eors as eors,
+)
+from . import (
     graphs as graphs,
 )
 from . import (
@@ -15,6 +18,15 @@ from . import (
 )
 from . import (
     ranking as ranking,
+)
+from . import (
+    robustness as robustness,
+)
+from . import (
+    sampling as sampling,
+)
+from . import (
+    smaa as smaa,
 )
 from . import (
     utils as utils,
