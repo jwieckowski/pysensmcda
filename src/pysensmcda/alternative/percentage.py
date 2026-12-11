@@ -97,7 +97,7 @@ def percentage_modification(
     ... ])
     >>> percentages = np.array([1, 4, 2])
     >>> indexes = np.array([[0, 2], 1], dtype='object')
-    >>> results = percentage_modification(matrix, percentages, indexes)
+    >>> results = percentage_modification(matrix, percentages, indexes=indexes)
     >>> for r in results:
     ...     print(r)
 
@@ -204,7 +204,12 @@ def percentage_modification(
 
                 change_direction = direction_values[crit_idx]
                 if not isinstance(crit_idx, (int, np.integer)):
-                    change_direction = [direction_values[crit_idx][0]]
+                    if direction is None:
+                        # all criteria of the group decreased, then all increased
+                        change_direction = [direction_values[crit_idx][0]]
+                    else:
+                        # each criterion of the group in its own direction
+                        change_direction = [[np.asarray(direction)[list(crit_idx)]]]
 
                 for val in change_direction:
                     if isinstance(val, (int, np.integer)):
@@ -212,7 +217,7 @@ def percentage_modification(
                         results.append((alt_idx, crit_idx, change * val, new_matrix))
                     else:
                         for v in val:
-                            change_val = tuple(c * v for c in change)
+                            change_val = tuple(np.asarray(change) * v)
                             new_matrix = modify_matrix(matrix, alt_idx, crit_idx, diff, v)
                             results.append((alt_idx, tuple(crit_idx), change_val, new_matrix))
 

@@ -41,3 +41,13 @@ def test_range_modification_error():
     step = 0.02
     with raises(TypeError):
         range_modification(weights, range_values, step=step)
+
+
+def test_range_modification_never_returns_negative_weights():
+    weights = np.array([0.1, 0.1, 0.8])
+    range_values = np.array([[0.05, 0.95], [0.05, 0.95], [0.05, 0.95]])
+    results = range_modification(weights, range_values, step=0.05)
+    assert results
+    for _, _, new_weights in results:
+        assert np.all(new_weights >= 0)
+        np.testing.assert_allclose(np.sum(new_weights), 1)

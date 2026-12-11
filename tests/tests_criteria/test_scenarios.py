@@ -21,3 +21,11 @@ def test_generate_weights_scenarios_sequential():
 def test_generate_weights_scenarios_error():
     with raises(TypeError):
         generate_weights_scenarios(4.5, 0.1, 3, return_array=True)
+
+
+def test_generate_weights_scenarios_step_must_divide_one():
+    # with step 0.15 the weights summed up to 0.9
+    with raises(ValueError):
+        generate_weights_scenarios(3, 0.15, return_array=True, sequential=True)
+    weights = generate_weights_scenarios(3, 0.1, return_array=True, sequential=True)
+    np.testing.assert_allclose(weights.sum(axis=1), 1)

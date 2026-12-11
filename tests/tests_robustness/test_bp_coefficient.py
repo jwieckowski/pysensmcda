@@ -61,3 +61,12 @@ def test_bp_coefficient_mismatched_reference_error(rankings):
 def test_bp_coefficient_type_error(rankings):
     with raises(TypeError):
         bp_coefficient(rankings, [1, 2, 3, 4])
+
+
+def test_bp_coefficient_clips_reference_outside_range():
+    # Eq. (5) of Paradowski et al. (2025) lies in [-1, 1] for a reference
+    # position within the observed range; outside it the value is clipped,
+    # as documented, instead of 3 and -2
+    rankings = np.array([[1, 3], [2, 2], [3, 1]])
+    np.testing.assert_allclose(bp_coefficient(rankings, np.array([5, 0])), [1.0, -1.0])
+    np.testing.assert_allclose(bp_coefficient(rankings, np.array([3, 1])), [1.0, -1.0])

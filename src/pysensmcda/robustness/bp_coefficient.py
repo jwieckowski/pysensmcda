@@ -69,5 +69,6 @@ def bp_coefficient(rankings: np.ndarray, reference: np.ndarray) -> np.ndarray:
         if extreme == middle[i]:
             coefficients[i] = np.sign(offset)  # reference lies outside the observed range
         else:
-            coefficients[i] = np.sign(offset) * offset / (extreme - middle[i])
+            # a reference position outside the observed range is clipped to -1 or 1
+            coefficients[i] = np.clip(np.sign(offset) * offset / (extreme - middle[i]), -1.0, 1.0)
     return coefficients

@@ -85,7 +85,7 @@ def perturbed_matrix(
     Validator.is_type_valid(perturbation_scale, (int, np.integer, float, np.floating, np.ndarray), "perturbation_scale")
 
     if isinstance(perturbation_scale, (float, np.floating, int, np.integer)):
-        perturbation_scale = np.full(matrix.shape[0], perturbation_scale)
+        perturbation_scale = np.full(matrix.shape, float(perturbation_scale))
     elif isinstance(perturbation_scale, np.ndarray):
         if perturbation_scale.ndim == 1:
             Validator.is_shape_equal(

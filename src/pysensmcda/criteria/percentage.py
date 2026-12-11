@@ -44,7 +44,10 @@ def percentage_modification(
     ---------
     List[Tuple[int | tuple, tuple, ndarray]]
         A list of tuples containing information about the modified criteria index, percentage change,
-        and the resulting criteria weights.
+        and the resulting criteria weights. As in Triantaphyllou and Sanchez (1997), only the modified
+        weights are changed by the given percentage and the weights are then normalized to sum up to 1,
+        so the percentage refers to the weight before normalization. Changes that would make a weight
+        negative are not feasible and are not returned.
 
     Examples:
     ----------
@@ -85,26 +88,14 @@ def percentage_modification(
     ...     print(r)
     """
 
-    def modify_weights(weights: np.ndarray, crit_idx: int, diff: float, direction_val: int) -> np.ndarray:
-        new_weights = weights.copy()
-
-        modified_criteria = 1
-        if isinstance(crit_idx, (int, np.integer)):
-            new_weights[crit_idx] = weights[crit_idx] + diff * direction_val
-        else:
-            modified_criteria = len(crit_idx)
-            new_weights[crit_idx] = weights[crit_idx] + diff * direction_val
-
-        equal_diff = np.sum(diff) / (weights.shape[0] - modified_criteria)
-        # adjust weights to sum up to 1
-        for idx, w in enumerate(weights):
-            if isinstance(crit_idx, (int, np.integer)):
-                if crit_idx != idx:
-                    new_weights[idx] = w + equal_diff * (direction_val * -1)
-            else:
-                if idx not in crit_idx:
-                    new_weights[idx] = w + equal_diff * (direction_val * -1)
-
+    def modify_weights(weights: np.ndarray, crit_idx: int, diff: float, direction_val: int) -> np.ndarray | None:
+        # As in Triantaphyllou and Sanchez (1997), only the modified weights change
+        # and the weights are then normalized to sum up to 1; a change that makes
+        # a weight negative is not feasible
+        new_weights = weights.astype(float)
+        new_weights[crit_idx] = weights[crit_idx] + diff * direction_val
+        if np.any(new_weights < 0):
+            return None
         return new_weights / np.sum(new_weights)
 
     Validator.is_type_valid(weights, np.ndarray, "weights")
@@ -162,16 +153,23 @@ def percentage_modification(
 
             change_direction = direction_values[crit_idx]
             if not isinstance(crit_idx, (int, np.integer)):
-                change_direction = [direction_values[crit_idx][0]]
+                if direction is None:
+                    # all criteria of the group decreased, then all increased
+                    change_direction = [direction_values[crit_idx][0]]
+                else:
+                    # each criterion of the group in its own direction
+                    change_direction = [[np.asarray(direction)[list(crit_idx)]]]
 
             for val in change_direction:
                 if isinstance(val, (int, np.integer)):
                     new_weights = modify_weights(weights, crit_idx, diff, val)
-                    results.append((crit_idx, change * val, new_weights))
+                    if new_weights is not None:
+                        results.append((crit_idx, change * val, new_weights))
                 else:
                     for v in val:
-                        change_val = tuple(c * v for c in change)
+                        change_val = tuple(np.asarray(change) * v)
                         new_weights = modify_weights(weights, crit_idx, diff, v)
-                        results.append((tuple(crit_idx), change_val, new_weights))
+                        if new_weights is not None:
+                            results.append((tuple(crit_idx), change_val, new_weights))
 
     return results
