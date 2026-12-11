@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- `ranking.ranking_alteration` stopped the search for a criterion as soon as one direction reached the bounds of the weights, so a ranking change reachable by moving the weight the other way was reported as no change. Both directions are now searched until each reaches the bounds (Maliene et al., 2018, change the weights both up and down).
+- `ranking.ranking_promotion` and `ranking.ranking_demotion` treat `max_modification` as the percentage of the initial value given in their docstrings; the limit was `value * max_modification * direction`, which decreased cost criteria far below zero. Decreasing a nonnegative value stops before zero. An integer decision matrix no longer truncates the modified values, so the reported change is the evaluated one.
+- `ranking.ranking_alteration`, `ranking.ranking_promotion` and `ranking.ranking_demotion` no longer modify the `call_kwargs` dictionary passed by the caller.
+- `alternative.remove_alternatives` without `indexes` iterated over the number of criteria instead of alternatives.
+- `alternative.percentage_modification` and `criteria.percentage_modification` applied the direction of the first criterion of a group to every criterion of the group.
+- `criteria.percentage_modification` follows Triantaphyllou and Sánchez (1997): only the modified weights change and the weights are renormalized; changes that make a weight negative are skipped. Spreading the change equally over the other criteria returned negative weights, e.g. `(1.2, -0.1, -0.1)`.
+- `criteria.range_modification` skips values for which the other weights would become negative.
+- `criteria.generate_weights_scenarios` requires `1 / step` to be an integer; with step 0.15 the weights summed to 0.9.
+- `probabilistic.perturbed_matrix` with a scalar `perturbation_scale` (the default) raised a `ValueError` for every non-square matrix.
+- `compromise.improved_borda` accepts `preference_types` and `norm_types` as arrays, as its signature states.
+- `robustness.bp_coefficient` clips a reference position outside the observed range to -1 or 1, as documented.
+
+### Changed
+
+- Tests reproduce the published values of `compromise.HQ_compromise` (Tables 4, 5 and 12 of Mohammadi and Rezaei, 2020) and `compromise.improved_borda` (Wu et al., 2018). The printed equations of Mohammadi and Rezaei do not give their tables (Eq. (13) divides by 2K² and Table 1 gives exp(-s²/σ²)); the implementation follows the tables.
+
 ## 2.0.0
 
 ### Added
