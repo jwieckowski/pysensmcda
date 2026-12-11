@@ -56,7 +56,7 @@ def ranking_demotion(
         Step size for the modification.
 
     bounds : None | ndarray, optional, default=None
-        Bounds representing the size of the modifications for columns in decision matrix. If None, then modifications
+        Values up to which the columns of the decision matrix are modified (exclusive). If None, then modifications
         are introduced in decision matrix until the last position in the ranking is achieved for a given alternative.
 
     positions : None | ndarray, optional, default=None
@@ -67,8 +67,9 @@ def ranking_demotion(
         Flag determining whether results without noticed demotion in ranking will be returned.
 
     max_modification : None | int, optional, default=None
-        Value determining maximum modification size represented as percent of initial value.
-        Required if `bounds` parameter is not given.
+        Maximum modification as a percentage of the initial value, e.g. 50 modifies a value of 4
+        up to 6 (direction 1) or down to 2 (direction -1). Decreasing nonnegative values stops
+        before zero. Required if `bounds` parameter is not given.
 
     Returns:
     ---------
@@ -195,7 +196,11 @@ def ranking_demotion(
     ) -> Generator[float]:
         # set modification bounds
         if bounds is None:
-            limit = matrix[alt_idx, crit_idx] * max_modification * direction[crit_idx]
+            # max_modification is a percentage of the initial value
+            limit = matrix[alt_idx, crit_idx] * (1 + direction[crit_idx] * max_modification / 100)
+            # a decrease of a nonnegative value by more than 100% stops before zero
+            if direction[crit_idx] == -1 and matrix[alt_idx, crit_idx] >= 0:
+                limit = max(limit, 0)
             crit_values = np.arange(matrix[alt_idx, crit_idx], limit, step * direction[crit_idx])
         else:
             crit_values = np.arange(matrix[alt_idx, crit_idx], bounds[crit_idx], step * direction[crit_idx])
@@ -243,6 +248,8 @@ def ranking_demotion(
     changes = np.full((matrix.shape), 0, dtype=float)
 
     results = []
+    # work on a copy so that the caller's dictionary keeps its matrix
+    call_kwargs = dict(call_kwargs)
 
     for alt_idx in range(matrix.shape[0]):
         for crit_idx in range(matrix.shape[1]):
@@ -255,7 +262,7 @@ def ranking_demotion(
             # put new changed value in decision matrix and assess alternatives
             for change in generate_crit_changes(matrix, alt_idx, crit_idx, direction, step, bounds, max_modification):
 
-                new_matrix = matrix.copy()
+                new_matrix = matrix.astype(float)
                 new_matrix[alt_idx, crit_idx] = change
 
                 # swap matrix with new changed matrix
