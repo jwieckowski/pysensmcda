@@ -51,3 +51,12 @@ def test_perturbed_matrix_error():
     perturbation_scale = np.array([[0.4, 0.5, 1], [0.7, 0.3, 1.2], [0.5, 0.1, 1.5]])
     with raises(TypeError):
         perturbed_matrix(matrix, simulations, precision, perturbation_scale)
+
+
+def test_perturbed_matrix_scalar_scale_non_square_matrix():
+    # a scalar scale was broadcast as one value per row, which failed for any
+    # matrix with a different number of rows and columns
+    matrix = np.arange(1, 13, dtype=float).reshape(4, 3)
+    results = perturbed_matrix(matrix, 50, perturbation_scale=0.1)
+    assert results.shape == (50, 4, 3)
+    assert np.all(np.abs(results - matrix) <= 0.1 + 1e-9)
