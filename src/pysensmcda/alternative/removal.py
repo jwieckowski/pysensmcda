@@ -85,7 +85,7 @@ def remove_alternatives(matrix: np.ndarray, indexes: int | np.ndarray | None = N
     alt_indexes = None
     if indexes is None:
         # generate vector of subsequent alternative indexes to remove
-        alt_indexes = np.arange(0, matrix.shape[1])
+        alt_indexes = np.arange(0, matrix.shape[0])
     else:
         Validator.is_type_valid(indexes, (int, np.integer, np.ndarray), "indexes")
         Validator.are_indexes_valid(indexes, matrix.shape[0])

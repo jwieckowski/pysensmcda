@@ -80,3 +80,14 @@ def test_remove_alternatives_error():
 
     with raises(TypeError):
         remove_alternatives(matrix)
+
+
+def test_remove_alternatives_non_square_matrix():
+    # every alternative (row) is removed once, also when there are more
+    # alternatives than criteria or the other way round
+    for shape in [(4, 3), (3, 4)]:
+        matrix = np.arange(12, dtype=float).reshape(shape)
+        results = remove_alternatives(matrix)
+        assert [int(idx) for idx, _ in results] == list(range(shape[0]))
+        for idx, new_matrix in results:
+            np.testing.assert_array_equal(new_matrix, np.delete(matrix, idx, axis=0))
