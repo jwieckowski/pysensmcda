@@ -36,7 +36,8 @@ def range_modification(
     ---------
     List[Tuple[int, Union[float, Tuple[float, ...]], ndarray]]
         A list of tuples containing information about the modified criteria index,
-        range change, and the resulting criteria weights.
+        range change, and the resulting criteria weights. Values for which the other weights
+        would have to become negative to keep the sum equal to 1 are not returned.
 
     Examples:
     ------------
@@ -91,6 +92,10 @@ def range_modification(
             else:
                 if idx not in crit_idx:
                     new_weights[idx] = w + equal_diff * adjust_direction
+
+        # the other weights cannot absorb the change without becoming negative
+        if np.any(new_weights < 0):
+            return None
 
         return new_weights / np.sum(new_weights)
 

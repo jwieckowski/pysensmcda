@@ -194,7 +194,7 @@ def generate_weights_scenarios(
         if file_name is None:
             file_name = "out"
 
-        max_points = int(1 / step)
+        max_points = round(1 / step)
 
         stack = deque()
         stack.append((crit_num, max_points, []))
@@ -231,7 +231,7 @@ def generate_weights_scenarios(
         """
         Internal function for initialization of sequential run.
         """
-        max_points = int(1 / step)
+        max_points = round(1 / step)
         iters_num = np.sum(calc_iterations(max_points))
 
         stack = deque()
@@ -250,6 +250,8 @@ def generate_weights_scenarios(
     Validator.is_type_valid(crit_num, (int, np.integer), "crit_num")
     Validator.is_positive_value(crit_num, var_name="crit_num")
     Validator.is_type_valid(step, (float, np.floating), "step")
+    if not 0 < step <= 1 or abs(round(1 / step) * step - 1) > 1e-9:
+        raise ValueError(f"1 / step should be an integer, so that the weights sum up to 1, got 1 / {step} = {1 / step}")
     Validator.is_type_valid(precision, (int, np.integer), "precision")
     Validator.is_positive_value(precision, var_name="precision")
     if cores_num is not None:
