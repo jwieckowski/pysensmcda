@@ -94,10 +94,11 @@ def improved_borda(
 
     alternatives_num, methods_num = preferences.shape
 
-    if not preference_types:
+    if len(preference_types) == 0:
         preference_types = np.ones(methods_num)
+    preference_types = np.asarray(preference_types)
 
-    if not norm_types:
+    if len(norm_types) == 0:
         norm_types = np.ones(methods_num)
 
     Validator.is_shape_equal(
