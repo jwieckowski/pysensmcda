@@ -110,22 +110,25 @@ def ranking_alteration(
     Validator.is_positive_value(step, var_name="step")
 
     results = []
+    # work on a copy so that the caller's dictionary keeps its weights
+    call_kwargs = dict(call_kwargs)
 
     for crit_idx in range(weights.shape[0]):
 
-        flag = True
+        # a direction stays open until its weights leave the (0, 1) range;
+        # the search ends at the smallest change that alters the ranking in
+        # either direction, or when both directions are closed
+        open_directions = {-1: True, 1: True}
+        found = None
         change_index = 1
 
-        while flag:
+        while found is None and any(open_directions.values()):
             for val in [-1, 1]:
+                if not open_directions[val]:
+                    continue
+
                 new_weights = weights.copy()
                 new_val = new_weights[crit_idx] + (step * change_index) * val
-
-                # no allowed change in weights that cause ranking alteration
-                if new_val <= 0 or new_val >= 1:
-                    results.append((crit_idx, weights, initial_ranking))
-                    flag = False
-                    break
 
                 # change weights
                 new_weights[crit_idx] = new_val
@@ -137,11 +140,10 @@ def ranking_alteration(
                     if idx != crit_idx:
                         new_weights[idx] += equal_diff
 
-                # no allowed change in weights that cause ranking alteration
-                if any([w >= 1 or w <= 0 for w in new_weights]):
-                    results.append((crit_idx, weights, initial_ranking))
-                    flag = False
-                    break
+                # no further change in this direction is allowed
+                if np.any(new_weights >= 1) or np.any(new_weights <= 0):
+                    open_directions[val] = False
+                    continue
 
                 call_kwargs["weights"] = new_weights
                 try:
@@ -151,10 +153,12 @@ def ranking_alteration(
                     raise ValueError(err) from err
 
                 if not np.array_equal(initial_ranking, new_ranking):
-                    results.append((crit_idx, new_weights, new_ranking))
-                    flag = False
+                    found = (crit_idx, new_weights, new_ranking)
                     break
 
             change_index += 1
+
+        # no allowed change in weights that cause ranking alteration
+        results.append(found if found is not None else (crit_idx, weights, initial_ranking))
 
     return results
